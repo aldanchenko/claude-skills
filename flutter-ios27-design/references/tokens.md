@@ -49,7 +49,7 @@ One accent per app (`AppColors.accent`). Other tints carry status, never decorat
 | Lines between rows | `AppColors.separator` (Flutter's `CupertinoColors.separator` is the older, darker one) |
 | Pressed row highlight | `systemFill` |
 | Inactive round buttons, value capsules, day toggles | `tertiarySystemFill` |
-| Chart tracks, empty bars | `quaternarySystemFill` |
+| Chart columns other than the current one, an empty day's stub | `systemGrey3` |
 | Text on a dark tooltip | `systemBackground` |
 | Neutral status dot | `systemGrey3` |
 
