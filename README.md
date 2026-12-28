@@ -8,6 +8,7 @@ when a request matches the skill's description.
 |---|---|
 | [`app-store-screenshots`](app-store-screenshots/SKILL.md) | Localized App Store and Google Play screenshot sets from real device captures, composed and checked by a Pillow script |
 | [`aso`](aso/SKILL.md) | App Store Optimization audit: name, subtitle and keywords per storefront and its localizations, counted and deduplicated by a script |
+| [`device-mockup`](device-mockup/SKILL.md) | App screen recordings and screenshots framed in a drawn iPhone, Android, MacBook or window, with camera zooms, rendered to MP4 or PNG for social posts |
 | [`branch-review`](branch-review/SKILL.md) | Pre-PR review of the current branch, committed and uncommitted: verified issues by severity, a fix prompt each, contracts across related repos |
 | [`flutter-ios27-design`](flutter-ios27-design/SKILL.md) | iOS 26/27 Liquid Glass design for Flutter apps, new or moved off Material, with ready foundation code and a rules check |
 
@@ -63,6 +64,32 @@ release versus going live immediately.
 - Keyword research without paid tools, a safe path for live apps (baseline ranks, re-check
   after release), conversion levers, and a short Google Play reference.
 
+## device-mockup
+
+Makes demo videos and images of an app for Instagram, Threads or X from raw screen
+recordings or screenshots. The screen is placed in a drawn iPhone, Android phone, MacBook
+or macOS window, on a background picked from the app's own accent color, and a camera zooms
+in on the moments that matter. Up to three devices fit in one frame: before/after phones
+side by side, a fan of three, or a Mac with a phone in front of it. Output is MP4 up to 4K
+at 60 fps, or PNG.
+
+Like `app-store-screenshots`, it never redraws the UI. ffmpeg decodes the frames and the
+script pastes them pixel-exact into the frame, which is drawn with Pillow.
+
+[`mockup.py`](device-mockup/scripts/mockup.py) has four commands:
+
+- `inspect` lists a recording's facts and where zooms fit: a small area that changes for a
+  while, such as typing. It also lists idle stretches worth trimming, and writes a contact
+  sheet with a coordinate grid.
+- `frame` shows one frame with a finer grid, to read exact focus points.
+- `render` renders a JSON spec: devices, trims, speed, layout, background, zoom segments or
+  keyframes, a hook title and audio. `--still` renders single moments for review and
+  `--draft` makes a fast preview.
+- `quick` writes a default spec for a recording and renders it, with optional automatic
+  zooms.
+
+A 1080×1920 60 fps reel renders at about real time on Apple silicon.
+
 ## branch-review
 
 Reviews what the current branch changes against its base — commits plus staged, unstaged and
@@ -110,12 +137,13 @@ Symlink the skills into your user skills folder so they are available in every p
 
 ```bash
 git clone https://github.com/aldanchenko/claude-skills.git ~/Projects/claude-skills
-for s in app-store-screenshots aso branch-review flutter-ios27-design; do
+for s in app-store-screenshots aso branch-review device-mockup flutter-ios27-design; do
   ln -s ~/Projects/claude-skills/$s ~/.claude/skills/$s
 done
 ```
 
-`app-store-screenshots` needs Python 3 with Pillow (`pip install Pillow`); `aso` needs Python 3.
+`app-store-screenshots` needs Python 3 with Pillow (`pip install Pillow`); `device-mockup` needs
+Python 3 with Pillow and numpy, plus ffmpeg (`brew install ffmpeg`); `aso` needs Python 3.
 
 `aso` and `flutter-ios27-design` have `evals/` with test cases (`case.yaml`, `prompt.md`,
 `graders/`) in the format `claude plugin eval` and the skill-creator skill read.
