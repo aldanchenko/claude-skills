@@ -10,6 +10,10 @@ class GlassPillButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final Color? tint;
+
+  /// The color of the icon and label on plain glass, e.g. red for Stop. A
+  /// screen has one filled button; the others say what they are with this.
+  final Color? foreground;
   final double? width;
   final double height;
 
@@ -19,6 +23,7 @@ class GlassPillButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.tint,
+    this.foreground,
     this.width,
     this.height = 56,
   });
@@ -47,7 +52,7 @@ class GlassPillButton extends StatelessWidget {
         ? null
         : CupertinoDynamicColor.resolve(this.tint!, context);
     final foreground = tint == null
-        ? CupertinoColors.label.resolveFrom(context)
+        ? CupertinoDynamicColor.resolve(this.foreground ?? CupertinoColors.label, context)
         : CupertinoColors.white;
     final material =
         isDark ? LiquidGlassSettings.ios27Dark : LiquidGlassSettings.ios27Light;

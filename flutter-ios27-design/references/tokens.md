@@ -59,15 +59,19 @@ Resolve with `.resolveFrom(context)` (or `CupertinoDynamicColor.resolve(c, conte
 
 ### Tint recipes
 
-- **Icon in a soft circle** (info cards, stat cards): circle filled with the tint at 15 %
-  alpha, glyph in the full tint. 40 pt circle with a 20 pt glyph, or 48 / 26 for a stat card.
+- **Icon in a soft circle** (info cards, stat cards): a 40 pt circle in `tertiarySystemFill`
+  with a 20 pt glyph in `secondaryLabel`. Neutral on purpose: a tinted circle on every card
+  spends the screen's color budget on decoration.
 - **Settings tile** (`RowIcon`): 30 pt continuous-corner square, radius 8, full tint, white
   18 pt glyph.
-- **Progress tracks**: the tint at 16 % (light) or 24 % (dark) for rings, 18 % for capsule bars.
+- **Progress tracks**: neutral. Rings: `systemFill` at 14 % (light) or 30 % (dark). Capsule
+  bars: `tertiarySystemFill`. The progress is then the only color in the control.
 - **Status dot** before a row title: 7–9 pt circle in the tint; `systemGrey3` when neutral.
-- **Tinted glass button**: white glyph and label. **Plain glass button**: `label` color.
-- **Charts**: today/current in the full tint, other bars at 55 % alpha, goal reached in a
-  second tint (e.g. blue), tracks in `quaternarySystemFill`.
+- **Tinted glass button** (one per screen): white glyph and label. **Plain glass button**:
+  `label` color, or a tint as its `foreground` (red for Stop).
+- **Charts**: today/current in the data color, the other columns in `systemGrey3`, no
+  full-height tracks, an empty day as a 2 % stub so the week still reads as seven days. No
+  second tint for "goal reached".
 
 ## 2. Typography
 
@@ -115,7 +119,12 @@ Rules:
 | Large title inset | gutter + 4 |
 | Top inset (content start) | safe area top + 44 (navigation bar) |
 | Scroll edge strip | safe area top + 54, 10 past the bar's buttons |
-| Bottom inset (content end) | max(safe area bottom, 20) + 64 (tab bar) + 28 |
+| Bottom inset (content end) | max(safe area bottom, 20) + 62 (tab bar) + 28 |
+| Tab bar (measured on iOS 27.0) | 62 high, 21 above the screen's bottom edge; 89 per tab + 8, centered: 275 wide with three tabs on a 402 pt screen, at the 21 pt side margins only from four tabs up |
+| Tab bar selected pill | inset 4 from the bar's edge, 54 high; black 8 % (light) or black 45 % (dark) over the bar |
+| Tab bar glass | #F8F8F8 at 92 % (light), #434446 at 88 % (dark): content behind shifts the color by about 4 % |
+| Tab label | `AppText.tabLabel`: 10 pt semibold; 24 pt filled icon above it |
+| Background wash | the top 38 % of the screen, tint at 30 % fading to the plain background |
 | Card | radius 26, continuous corners (`RoundedSuperellipseBorder`), padding 16, no shadow, no border |
 | Gap between cards on a dashboard | 16 |
 | Gap between settings sections | 32 |
@@ -131,7 +140,9 @@ Rules:
 | Navigation-bar chip | 44 high, radius 22 |
 | Minimum hit target | 44 × 44 |
 | Icons | 18–20 in buttons and rows, 22 for list checkmarks, 54–72 for hero and empty states |
-| Progress ring | stroke ≈ 9.5 % of the diameter; hero 220–290, mini rings 78 / 10 |
+| Progress ring | hero: stroke ≈ 5.5 % of the diameter, 220–290 wide; mini rings 78 / 10 |
+| Capsule progress bar | 4 high in a card, on a neutral track |
+| Week columns | 18 wide, radius 6, chart 128 high |
 | Sheet content | 16 sides, 14 top, header then 20 gap |
 | Full-screen moment / onboarding column | max width 440–460, padding 24 |
 

@@ -11,7 +11,9 @@ class ShellTab {
   final String title;
   final IconData icon;
 
-  /// Filled variant shown while selected, e.g. `house_fill` for `house`.
+  /// A different glyph while selected. Rarely needed: iOS draws tab icons
+  /// filled in both states (pass `house_fill` as [icon]) and tells the
+  /// selected one by its tint alone.
   final IconData? activeIcon;
 
   /// Builds the tab's page; hand the controller to a [TabPage].
@@ -81,6 +83,24 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  static bool _isDark(BuildContext context) =>
+      CupertinoTheme.brightnessOf(context) == Brightness.dark;
+
+  /// The selected tab's color: the accent, a step lighter in dark mode,
+  /// where the pill behind it is nearly black.
+  static Color _tabTint(BuildContext context) {
+    final accent = CupertinoDynamicColor.resolve(AppColors.accent, context);
+    return _isDark(context) ? Color.lerp(accent, CupertinoColors.white, 0.3)! : accent;
+  }
+
+  /// The tab bar's glass is denser than a button's: on iOS 27 what scrolls
+  /// under it is a faint shadow, not a readable smear (measured on 27.0: a
+  /// bar of #F8F8F8 in light and #434446 in dark, black text behind it
+  /// shifting the color by about 4 %).
+  static LiquidGlassSettings _tabBarGlass(BuildContext context) => _isDark(context)
+      ? LiquidGlassSettings.ios27Dark.copyWith(glassColor: const Color(0xE0434446))
+      : LiquidGlassSettings.ios27Light.copyWith(glassColor: const Color(0xEBF8F8F8));
+
   @override
   Widget build(BuildContext context) {
     final tab = widget.tabs[_selected];
@@ -126,6 +146,18 @@ class _AppShellState extends State<AppShell> {
         actions: tab.actions?.call(context),
       ),
       bottomBar: GlassTabBar.bottom(
+        // As native: a capsule no wider than its tabs, 62 pt tall, 10 pt
+        // semibold labels (the style replaces the package's, size included),
+        // the selected tab in the accent on a darker pill.
+        horizontalPadding: AppLayout.tabBarPadding(context, tabs: widget.tabs.length),
+        barHeight: AppLayout.tabBarHeight,
+        textStyle: AppText.tabLabel,
+        // With Increase Contrast the package draws the bar solid by itself;
+        // settings of our own would switch that off.
+        settings: MediaQuery.highContrastOf(context) ? null : _tabBarGlass(context),
+        indicatorColor: _isDark(context) ? const Color(0x73000000) : const Color(0x14000000),
+        selectedIconColor: _tabTint(context),
+        selectedLabelColor: _tabTint(context),
         tabs: [
           for (final t in widget.tabs)
             GlassTab(

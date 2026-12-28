@@ -72,6 +72,14 @@ class AppText {
     letterSpacing: 0.06,
   );
 
+  /// A tab's label under its icon in the floating tab bar.
+  static const tabLabel = TextStyle(
+    fontFamily: _text,
+    fontSize: 10,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.12,
+  );
+
   /// The one big number a screen is about, e.g. inside a progress ring.
   static const hero = TextStyle(
     fontFamily: _display,

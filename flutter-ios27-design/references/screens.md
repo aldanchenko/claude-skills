@@ -63,9 +63,8 @@ AppShell(
   tabs: [
     ShellTab(
       title: 'Today',
-      icon: CupertinoIcons.house,
-      activeIcon: CupertinoIcons.house_fill,
-      wash: 1, // the hero tab gets the full background wash
+      icon: CupertinoIcons.house_fill,
+      wash: 1, // the hero tab gets the full wash at the top
       builder: (largeTitle) => TodayTab(largeTitle: largeTitle),
     ),
     ShellTab(
@@ -82,8 +81,7 @@ AppShell(
     ),
     ShellTab(
       title: 'Settings',
-      icon: CupertinoIcons.gear_alt,
-      activeIcon: CupertinoIcons.gear_alt_fill,
+      icon: CupertinoIcons.gear_alt_fill,
       builder: (largeTitle) => SettingsTab(largeTitle: largeTitle),
     ),
   ],
@@ -91,7 +89,8 @@ AppShell(
 ```
 
 Each tab page is a `TabPage(title:, largeTitle:, children: […])` (or `sliver:` for long lazy
-lists). Three to five tabs; outline icons with `_fill` variants for the selected state. To make
+lists). Two to five tabs; filled icons in both states (pass the `_fill` glyph as `icon`; the
+selected tab is told by its tint, as on iOS). The bar is as wide as its tabs. To make
 the wash follow app state, build `AppShell` inside a widget that watches that state and passes
 `tint:`; the background cross-fades by itself.
 
@@ -110,7 +109,7 @@ TabPage(
         progress: progress,
         color: AppColors.green,
         size: size, // math.min(availableWidth - 40, 290.0).clamp(220.0, 290.0)
-        strokeWidth: size * 0.095,
+        strokeWidth: size * 0.055, // thin: the number is the hero
         // One sentence for VoiceOver instead of the three texts inside.
         semanticsLabel: 'Today, ${formatDurationSpoken(total)} of 8 hours',
         child: Column(
@@ -140,8 +139,9 @@ TabPage(
 )
 ```
 
-While something runs, show two 148-wide pills 12 apart: the pause action in plain glass (no
-tint) and the stop action tinted red. Size the pair to its longest label, so a translation
+While something runs, show two 148-wide pills 12 apart, both plain glass: the pause action in
+the label color and the stop action with `foreground: AppColors.red`. The filled button is gone
+for now, and that is fine: the screen keeps at most one. Size the pair to its longest label, so a translation
 fits ("Продолжить" needs about 173 where "Resume" fits in 148) and the pills don't change
 width between Pause and Resume:
 
@@ -157,7 +157,7 @@ LayoutBuilder(
       children: [
         GlassPillButton(/* pause or resume */ width: width, ...),
         const SizedBox(width: 12),
-        GlassPillButton(/* stop, tint: AppColors.red */ width: width, ...),
+        GlassPillButton(/* stop, foreground: AppColors.red */ width: width, ...),
       ],
     );
   },
@@ -165,8 +165,10 @@ LayoutBuilder(
 ```
 
 Past that cap — a narrow phone, a large text size — `GlassPillButton` shrinks its icon and
-label to fit instead of overflowing. A number in a card: `headline` title, `title1.tabular`
-value, `subheadline` secondary line, then `CapsuleProgress(height: 8)` 12 below.
+label to fit instead of overflowing. A number in a card: `CardCaption` on top with any detail
+in gray at the trailing edge of the same line, the `title1.tabular` value 6 below, then
+`CapsuleProgress(height: 4)` 14 below. The cards under the hero don't repeat its number: if the
+ring shows today, they show the week and the month.
 
 ## 4. Info card
 
@@ -179,11 +181,12 @@ ContentCard(
       Container(
         width: 40,
         height: 40,
+        // Neutral: the card's text says what it is, not a colored badge.
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.15), // color already resolved
+          color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, size: 20, color: color),
+        child: Icon(icon, size: 20, color: secondary),
       ),
       const SizedBox(width: 12),
       Expanded(
@@ -233,8 +236,14 @@ GroupedSection(
 )
 ```
 
-- Sections 32 apart. Tile colors vary per row like iOS Settings, using tints from `AppColors`.
-- Rows that depend on a toggle appear and disappear under it (`if (enabled) ...[…]`).
+- Sections 32 apart. Tile colors vary per row like iOS Settings, using tints from `AppColors`;
+  the same tile doesn't appear twice in a section.
+- One row per thing. A feature with a switch, a value and a notification is a single row that
+  shows its value ("Daily goal — 8 h", or "Off") and pushes a page (section 8) with the three
+  controls. Three goals are then three rows in one "Goals" section, not three sections of three
+  rows each.
+- On that page, rows that depend on the toggle appear and disappear under it
+  (`if (enabled) ...[…]`).
 - Value pickers inline in a card: `ContentCard(padding: EdgeInsets.zero, child: SizedBox(height:
   150, child: CupertinoPicker.builder(itemExtent: 38, useMagnifier: true, magnification: 1.08,
   onSelectedItemChanged: (i) { HapticFeedback.selectionClick(); … }, …)))`, items in
@@ -464,16 +473,17 @@ Health / Screen Time style bars:
 
 - `gridData: FlGridData(show: false)`, `borderData: FlBorderData(show: false)`, no left, right
   or top titles.
-- Bars 22 wide, radius 7, with a background rod to `maxY` in `quaternarySystemFill`;
-  `maxY = max(values, goal) * 1.15`.
-- The current day in the full tint, other days at 55 % alpha, days that reached the goal in a
-  second tint.
+- Bars 18 wide, radius 6, no background rods; `maxY = max(values, goal) * 1.15`; the chart
+  about 128 high. An empty day is a stub 2 % of `maxY` high, so the week reads as seven days.
+- The current day in the data color, every other day in `systemGrey3`. One accent in a gray
+  chart is how Health draws them; a second tint for days that reached the goal is noise.
 - Goal: `HorizontalLine` 1 pt, `dashArray: [4, 4]`, `secondaryLabel` at 60 %, label
   "Goal 8 h" in `caption2` at the top right.
-- Bottom titles: weekday initials in `footnote` w500 `secondaryLabel`; today w700 in the tint.
+- Bottom titles: weekday initials in `footnote` w500 `secondaryLabel`; today w700 in `label`.
 - Tooltip: `label` color at 85 % as the background, radius 10, padding 10 × 6, text
   `footnote.tabular` w600 in `systemBackground`.
-- Put the chart in a `ContentCard` under a `headline` title and a `title1.tabular` total.
+- Put the chart in a `ContentCard` under a `CardCaption` (the average or the period in gray at
+  the trailing edge of that line) and a `title1.tabular` total.
 
 ## 12. Navigation-bar chip
 

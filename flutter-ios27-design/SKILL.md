@@ -1,6 +1,6 @@
 ---
 name: flutter-ios27-design
-description: Build or restyle Flutter apps in the iOS 26/27 Liquid Glass look — CupertinoApp + liquid_glass_widgets, glass only on the controls layer, opaque grouped content, Apple's iOS 26 colors and SF Pro type ramp, a tinted background wash, the iOS 27 scroll edge, continuous corners — with ready Dart foundation files to copy. Use whenever the user wants a Flutter app (new or existing, including Material apps) to look like modern iOS, iOS 26/27, Liquid Glass or "как в нативных iOS-приложениях", asks for a redesign / редизайн / красивый дизайн в стиле iOS / жидкое стекло, or adds screens to an app that already uses liquid_glass_widgets, even without naming the package.
+description: Build or restyle Flutter apps in the iOS 26/27 Liquid Glass look — CupertinoApp + liquid_glass_widgets, glass only on the controls layer, opaque grouped content, Apple's iOS 26 colors and SF Pro type ramp, the restraint of Apple's own apps (few colors, few buttons, each number once), a native-sized tab bar, the iOS 27 scroll edge, continuous corners — with ready Dart foundation files to copy. Use whenever the user wants a Flutter app (new or existing, including Material apps) to look like modern iOS, iOS 26/27, Liquid Glass or "как в нативных iOS-приложениях", asks for a redesign / редизайн / красивый дизайн в стиле iOS / жидкое стекло / минималистичный, чистый или профессиональный вид, or adds screens to an app that already uses liquid_glass_widgets, even without naming the package.
 ---
 
 # iOS 27 design for Flutter apps
@@ -23,20 +23,24 @@ Keep these in mind on every screen; they explain the rules below.
    Content (cards, lists, charts, text) stays opaque: `secondarySystemGroupedBackground` cards on
    `systemGroupedBackground`. That is what iOS does; glass content is hard to read and turns a
    screen into a glass demo.
-4. **Something for the glass to refract.** `AppBackground` lays two soft radial washes over the
-   grouped background, tinted by app state and cross-faded. On flat white, glass looks like
-   nothing.
+4. **Something for the glass to refract, and nothing more.** `AppBackground` washes the top
+   third of the grouped background with a tint that follows app state, then fades to plain, as
+   Health's Summary does. The navigation bar's glass has color to bend; the content sits on a
+   quiet background.
 5. **Apple's exact numbers.** The iOS 26 tints (Flutter's `CupertinoColors.systemX` are still
    the old ones), Apple's text ramp with SF Pro tracking, tabular figures, 44 pt targets,
    one-point separators, 16 pt gutters, 26 pt continuous corners.
 6. **iOS 27 navigation details.** Large titles that collapse into the bar, a floating capsule
-   tab bar, the frosted scroll edge, round ✕ / ✓ sheet headers, tinted prominent glass buttons.
+   tab bar no wider than its tabs, the frosted scroll edge, round ✕ / ✓ sheet headers, one
+   tinted prominent glass button.
 7. **Native patterns, not invented ones.** Inset grouped sections with explanatory footers and
    17 pt semibold headers in sentence case (capitals ended with iOS 18), settings tiles,
    Fitness-style rings, Health-style charts.
    For any screen, ask what Apple's own app does on the same kind of screen.
-8. **Restraint.** One accent color; other tints mean status. One hero per screen. No shadows,
-   borders or gradients on content.
+8. **Restraint.** This is what makes Mail, Notes and Health look expensive, and what a screen
+   that follows every rule above can still lack. Black text, gray secondary text, one accent
+   for what you tap, one color for the data; each number shown once; two buttons in the bar.
+   See "Restraint" below: its rules are countable, so count.
 
 ## Workflow
 
@@ -71,14 +75,14 @@ below.
    | `theme/app_text.dart` | Apple's text ramp with SF Pro tracking, `.tabular` |
    | `theme/app_theme.dart` | `CupertinoThemeData` and the iOS 27 glass material |
    | `widgets/app_shell.dart` | `AppShell` + `ShellTab` (tab root with glass bars, large titles, scroll edge, status-bar tap to top), `TabPage` (a tab's scrolling page) |
-   | `widgets/app_background.dart` | the tinted wash behind the glass |
-   | `widgets/app_layout.dart` | gutters, max content width, insets for the floating bars |
-   | `widgets/content_card.dart` | `ContentCard` (opaque, continuous corners), `CapsuleProgress` |
+   | `widgets/app_background.dart` | the tinted wash behind the navigation bar, gone a third of the way down |
+   | `widgets/app_layout.dart` | gutters, max content width, insets for the floating bars, the tab bar's native size |
+   | `widgets/content_card.dart` | `ContentCard` (opaque, continuous corners), `CardCaption` (a card's quiet title), `CapsuleProgress` |
    | `widgets/grouped_section.dart` | `GroupedSection`, `GroupedRow`, `RowIcon` (inset grouped lists) |
-   | `widgets/glass_pill_button.dart` | capsule glass button, tinted = prominent; a label too long shrinks to fit, `widthFor` sizes a pair to its longest label |
+   | `widgets/glass_pill_button.dart` | capsule glass button, tinted = prominent, `foreground` = plain glass with a colored label; a label too long shrinks to fit, `widthFor` sizes a pair to its longest label |
    | `widgets/app_sheet.dart` | `showAppSheet` (dense glass sheet), `SheetHeader` (✕ title ✓) |
    | `widgets/scroll_edge_bar.dart` | iOS 27 scroll edge under the navigation bar |
-   | `widgets/progress_ring.dart` | Fitness-style ring that laps past 100 %, with a spoken summary |
+   | `widgets/progress_ring.dart` | thin ring on a neutral track that laps past 100 %, with a spoken summary |
 
    The templates already follow Reduce Motion, Increase Contrast and accessibility text sizes;
    keep that when changing them.
@@ -147,6 +151,51 @@ accessibility, native behavior — each ranked P0 (unreadable, broken, content h
 glass) to P3 (polish), with `file:line` and the rule from this skill it breaks. Offer the fixes
 afterwards.
 
+## Restraint
+
+A screen can use the right glass, type and spacing and still look busy. Apple's own screens
+(Health's Summary, Mail, Notes) and the best third-party ones (Slack, Telegram) share the
+rules below. Each can be counted on a screenshot; do that before calling a screen done.
+
+- **Color budget.** Text is `label`, secondary text `secondaryLabel`. The accent marks what can
+  be tapped: links, the selected tab, text buttons. One more color carries the data: the ring,
+  the bars, today's column. That color doesn't change with the value: no green → yellow → blue
+  stages; say "Goal reached" in words. Red is for destructive actions and real warnings, and
+  usually as a label, not a fill. Colors the user picked (tags, categories) stay as small dots.
+  More than three hues on a screen, user colors aside, is a defect.
+- **Neutral tracks and icons.** A ring's track, a bar's track and the circle behind a card's
+  icon are gray fills (`systemFill`, `tertiarySystemFill`), the glyph `secondaryLabel`. A tinted
+  track or a tinted icon circle on every card is how a dashboard turns into confetti.
+- **One filled button per screen**: the primary action (Start, Continue). The others are plain
+  glass (`GlassPillButton(foreground: AppColors.red)` for Stop) or text in the accent. Never a
+  full-width tinted button inside a card.
+- **Each number once.** If the hero ring says 3 h 20 m of 8 h, no card below repeats it, and
+  the Stats tab doesn't open with the same three goals as rings.
+- **Bar buttons: two at most** next to the title, each a 44 pt glass circle; the rest go into a
+  "more" menu (`GlassPullDownButton` with `GlassMenuItem(isSelected:)` for switches). Mail has
+  two, Notes two, Health one.
+- **Cards for unlike things, plain rows for like things.** A dashboard of different metrics is
+  cards. A list of the same kind of thing (messages, sessions, channels) is rows with
+  separators in one section, not a card per item.
+- **A card is caption, figure, small chart.** `CardCaption` (15 pt semibold, gray) on top, any
+  detail in gray on the same line at the trailing edge, the figure in `title1` black, then a
+  low chart: gray columns with only the current one in the data color, no full-height tracks,
+  bars 4 pt thick. Two bold black lines stacked (a `headline` title over a `title1` value) is
+  the look to avoid.
+- **A thin hero ring.** Stroke about 5.5 % of the diameter on a neutral track; the number
+  inside is the hero, not the ring.
+- **Background color only at the top.** `AppBackground` already does it; don't add washes,
+  glows or gradients further down or behind cards.
+- **Settings: one row per thing.** A feature with a switch, a value and a notification is one
+  row showing its value ("Daily goal — 8 h ›") that opens a page with the three controls, not
+  three rows repeated for every feature. Don't repeat an icon within a section.
+- **Tab bar as native**: `AppShell` sets it up. As wide as its tabs (89 pt each, centered; it
+  reaches the 21 pt margins only from four tabs up), 62 pt tall, dense glass, filled icons in
+  both states, the selected one in the accent on a darker pill, 10 pt semibold labels.
+
+When restyling, take the screenshot, count hues, buttons and repeats against this list, and fix
+those before polishing anything else.
+
 ## Rules
 
 - **Glass is for what you touch.** Content is `ContentCard` / `GroupedSection`, never a glass
@@ -191,6 +240,14 @@ afterwards.
   `PrimaryScrollController.none` so nested lists don't attach to it too.
 - `GlassTabBar` (1.16) doesn't report a finger tap on the tab that is already selected — only
   VoiceOver activation arrives in `onTabSelected` — so tap-again-to-scroll-up isn't possible yet.
+- A `GlassTabBar` left at its defaults is stretched across the screen with thin, see-through
+  glass, so three tabs become three wide buttons with the content smeared behind them. Native
+  iOS 27 sizes the bar to its tabs and makes it nearly opaque; `AppShell` passes
+  `horizontalPadding`, `barHeight`, `settings` and `indicatorColor` for that. Leave
+  `settings` null while Increase Contrast is on: the package then draws a solid bar, and
+  settings of your own turn that into a see-through one with sharp text behind the tabs.
+- `GlassTabBar(textStyle:)` replaces the package's label style whole, size included: a style
+  with only a weight draws 17 pt labels. `AppText.tabLabel` carries the size.
 - API names that are easy to get wrong: `GlassButton` uses `onTap`, `GlassIconButton` uses
   `onPressed`, `GlassAppBar` takes `actions:` (a list, no `trailing`), `GlassChip.label` is a
   `String`, `GlassBottomBar` no longer exists (`GlassTabBar.bottom`).
@@ -256,4 +313,7 @@ API names, and this skill on the look. Where they differ on purpose:
 - [ ] Content clears the navigation bar and the tab bar; nothing sits under glass by accident.
 - [ ] Touch targets are at least 44 pt; icon-only buttons and switches have semantic labels.
 - [ ] On iPad / Mac widths, content stays at 640 pt and centered.
+- [ ] Restraint, counted on the screenshots: at most three hues besides the user's own colors,
+      one filled button, two bar buttons, no number shown twice, color in the background only
+      at the top, a compact tab bar.
 - [ ] Verification switches are removed or debug-only.

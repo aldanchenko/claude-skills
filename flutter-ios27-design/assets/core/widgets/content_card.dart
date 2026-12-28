@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../theme/app_text.dart';
 
 /// Opaque grouped surface for content. iOS keeps Liquid Glass for the
 /// controls layer; cards, lists and charts stay solid and readable.
@@ -52,7 +53,7 @@ class CapsuleProgress extends StatelessWidget {
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: resolved.withValues(alpha: 0.18),
+        color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
         borderRadius: radius,
       ),
       alignment: AlignmentDirectional.centerStart,
@@ -65,4 +66,21 @@ class CapsuleProgress extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A card's caption, as on Health's Summary cards: small and quiet, so the
+/// figure under it is what's read first.
+class CardCaption extends StatelessWidget {
+  final String text;
+
+  const CardCaption(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text,
+        style: AppText.subheadline.copyWith(
+          fontWeight: FontWeight.w600,
+          color: CupertinoColors.secondaryLabel.resolveFrom(context),
+        ),
+      );
 }

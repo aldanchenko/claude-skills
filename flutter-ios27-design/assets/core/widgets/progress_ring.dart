@@ -7,11 +7,15 @@ class ProgressRing extends StatefulWidget {
   final double progress; // 0.0 to 1.0+
   final double size;
 
-  /// About 9.5 % of [size] matches the Fitness rings.
+  /// About 5.5 % of [size] for the one big ring of a screen: a thin line
+  /// leaves the number inside as the hero. Small rings may go up to 13 %.
   final double strokeWidth;
 
   /// Usually an `AppColors` tint; dynamic colors are resolved here.
   final Color color;
+
+  /// Defaults to a neutral fill, so the progress is the only color.
+  final Color? trackColor;
   final Widget? child;
 
   /// What VoiceOver reads for the whole ring, e.g. "Today, 5 h 12 min of
@@ -25,6 +29,7 @@ class ProgressRing extends StatefulWidget {
     required this.color,
     this.size = 200,
     this.strokeWidth = 20,
+    this.trackColor,
     this.child,
     this.semanticsLabel,
   });
@@ -97,7 +102,10 @@ class _ProgressRingState extends State<ProgressRing>
             painter: _RingPainter(
               progress: _progress.value,
               color: color,
-              trackColor: color.withValues(alpha: isDark ? 0.24 : 0.16),
+              trackColor: widget.trackColor ??
+                  CupertinoColors.systemFill
+                      .resolveFrom(context)
+                      .withValues(alpha: isDark ? 0.30 : 0.14),
               strokeWidth: widget.strokeWidth,
             ),
             child: child,
@@ -137,8 +145,8 @@ class _RingPainter extends CustomPainter {
     if (progress <= 0) return;
 
     final hsl = HSLColor.fromColor(color);
-    final deep = hsl.withLightness((hsl.lightness - 0.10).clamp(0.0, 1.0));
-    final bright = hsl.withLightness((hsl.lightness + 0.06).clamp(0.0, 1.0));
+    final deep = hsl.withLightness((hsl.lightness - 0.03).clamp(0.0, 1.0));
+    final bright = hsl.withLightness((hsl.lightness + 0.02).clamp(0.0, 1.0));
     final sweep = 2 * math.pi * progress;
     final tip = _top + sweep;
     Offset pointAt(double angle) =>

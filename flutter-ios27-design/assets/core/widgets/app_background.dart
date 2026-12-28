@@ -2,9 +2,11 @@ import 'package:flutter/cupertino.dart';
 import '../theme/app_colors.dart';
 
 /// The calm backdrop the glass bars refract: the grouped background with a
-/// soft wash of [tint] from the top corner and a fainter [glow] from the
-/// opposite side. The tint cross-fades when it changes, e.g. from idle to
-/// working; with Reduce Motion on it switches at once.
+/// soft wash of [tint] across the top, shading towards [glow] on the trailing
+/// side, that is gone a third of the way down, as in Health's Summary. The
+/// content below sits on the plain background. The tint cross-fades when it
+/// changes, e.g. from idle to working; with Reduce Motion on it switches at
+/// once.
 class AppBackground extends StatelessWidget {
   final Color tint;
   final Color glow;
@@ -19,9 +21,11 @@ class AppBackground extends StatelessWidget {
     this.intensity = 1,
   });
 
+  /// How far down the screen the wash reaches.
+  static const _reach = 0.38;
+
   @override
   Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     final base = CupertinoColors.systemGroupedBackground.resolveFrom(context);
     final accent = CupertinoDynamicColor.resolve(glow, context);
 
@@ -34,48 +38,45 @@ class AppBackground extends StatelessWidget {
             : const Duration(milliseconds: 900),
         curve: Curves.easeInOut,
         builder: (context, color, _) {
-          final wash = (isDark ? 0.34 : 0.26) * intensity;
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              _Glow(
-                center: const Alignment(-0.9, -1.05),
-                radius: 1.25,
-                color: color!.withValues(alpha: wash),
+          final wash = 0.30 * intensity;
+          return Align(
+            alignment: Alignment.topCenter,
+            child: FractionallySizedBox(
+              widthFactor: 1,
+              heightFactor: _reach,
+              child: DecoratedBox(
+                // The tint from the leading corner, a little of a second hue
+                // towards the trailing one…
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.topEnd,
+                    colors: [
+                      color!.withValues(alpha: wash),
+                      Color.lerp(color, accent, 0.6)!.withValues(alpha: wash * 0.7),
+                    ],
+                  ),
+                ),
+                // …both fading into the plain background.
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0, 0.35, 0.7, 1],
+                      colors: [
+                        base.withValues(alpha: 0),
+                        base.withValues(alpha: 0.3),
+                        base.withValues(alpha: 0.78),
+                        base,
+                      ],
+                    ),
+                  ),
+                ),
               ),
-              _Glow(
-                center: const Alignment(1.1, 0.35),
-                radius: 1.1,
-                color: accent.withValues(alpha: wash * 0.45),
-              ),
-            ],
+            ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _Glow extends StatelessWidget {
-  final Alignment center;
-  final double radius;
-  final Color color;
-
-  const _Glow({
-    required this.center,
-    required this.radius,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: center,
-          radius: radius,
-          colors: [color, color.withValues(alpha: 0)],
-        ),
       ),
     );
   }
