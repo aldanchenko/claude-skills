@@ -1,15 +1,18 @@
 import 'package:flutter/cupertino.dart';
+import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import 'content_card.dart';
 
 /// iOS inset-grouped list section: optional header and footer around a
-/// solid card of rows separated by hairlines.
+/// solid card of rows with separators between them. Since iOS 26 the header
+/// is shown exactly as written, never in capitals.
 class GroupedSection extends StatelessWidget {
   final String? header;
   final String? footer;
   final List<Widget> children;
 
   /// Leading inset of the separators; 60 lines them up after a [RowIcon].
+  /// They always stop 16 pt short of the trailing edge.
   final double separatorIndent;
 
   const GroupedSection({
@@ -23,11 +26,21 @@ class GroupedSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
-    final separator = Padding(
-      padding: EdgeInsetsDirectional.only(start: separatorIndent),
-      child: Container(
-        height: 1 / MediaQuery.devicePixelRatioOf(context),
-        color: CupertinoColors.separator.resolveFrom(context),
+    // Takes no height of its own: the line lies on the last point of the row
+    // above, so rows stay 52 pt apart, as natively.
+    final separator = SizedBox(
+      height: 0,
+      child: OverflowBox(
+        minHeight: 1,
+        maxHeight: 1,
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(start: separatorIndent, end: 16),
+          child: ColoredBox(
+            color: AppColors.separator.resolveFrom(context),
+            child: const SizedBox.expand(),
+          ),
+        ),
       ),
     );
 
@@ -36,10 +49,10 @@ class GroupedSection extends StatelessWidget {
       children: [
         if (header != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 7),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: Text(
-              header!.toUpperCase(),
-              style: AppText.footnote.copyWith(color: secondary),
+              header!,
+              style: AppText.headline.copyWith(color: secondary),
             ),
           ),
         ClipPath(
@@ -58,7 +71,7 @@ class GroupedSection extends StatelessWidget {
         ),
         if (footer != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 7, 20, 0),
+            padding: const EdgeInsets.fromLTRB(16, 7, 16, 0),
             child: Text(
               footer!,
               style: AppText.footnote.copyWith(color: secondary),

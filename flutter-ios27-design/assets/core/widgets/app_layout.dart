@@ -24,6 +24,9 @@ class AppLayout {
   static double topInset(BuildContext context) =>
       MediaQuery.paddingOf(context).top + navBarHeight;
 
+  /// Height of the `ScrollEdgeBar`: 10 pt past the navigation bar's buttons.
+  static double scrollEdgeHeight(BuildContext context) => topInset(context) + 10;
+
   /// Space the scroll content leaves for the floating tab bar.
   static double bottomInset(BuildContext context) =>
       math.max(MediaQuery.paddingOf(context).bottom, 20.0) + tabBarHeight + 28;

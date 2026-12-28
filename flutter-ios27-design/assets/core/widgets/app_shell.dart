@@ -104,7 +104,7 @@ class _AppShellState extends State<AppShell> {
     return GlassScaffold(
       background: AppBackground(tint: widget.tint, intensity: tab.wash),
       statusBarStyle: GlassStatusBarStyle.auto,
-      // iOS 27 edges: a hard frosted bar on top, nothing above the tab bar.
+      // iOS 27 edges: a frosted strip on top, nothing above the tab bar.
       edgeFade: false,
       bodyOverlays: [
         Positioned(
@@ -115,7 +115,7 @@ class _AppShellState extends State<AppShell> {
             listenable: largeTitle,
             builder: (context, _) => ScrollEdgeBar(
               progress: largeTitle.collapseProgress,
-              height: AppLayout.topInset(context),
+              height: AppLayout.scrollEdgeHeight(context),
             ),
           ),
         ),

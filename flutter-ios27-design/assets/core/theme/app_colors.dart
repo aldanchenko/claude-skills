@@ -2,8 +2,8 @@ import 'package:flutter/cupertino.dart';
 
 /// iOS 26/27 system colors (light / dark, and the Increase Contrast variants
 /// from Apple's HIG color table). Flutter's `CupertinoColors.systemX` still
-/// hold the older iOS 13–18 hues, so tints come from here; labels, fills,
-/// separators and backgrounds come straight from [CupertinoColors].
+/// hold the older iOS 13–18 hues, so tints and [separator] come from here;
+/// labels, fills and backgrounds come straight from [CupertinoColors].
 ///
 /// Resolve before changing opacity —
 /// `CupertinoDynamicColor.resolve(color, context).withValues(alpha: 0.15)` —
@@ -58,6 +58,13 @@ class AppColors {
     darkColor: Color(0xFFDB34F2),
     highContrastColor: Color(0xFFB02FC2),
     darkHighContrastColor: Color(0xFFEA8DFF),
+  );
+
+  /// Lines between rows. Flutter's `CupertinoColors.separator` is the older,
+  /// darker one.
+  static const separator = CupertinoDynamicColor.withBrightness(
+    color: Color(0x1F3C3C43),
+    darkColor: Color(0x80545458),
   );
 
   /// The app's one tint: links, toggles, selected states, the primary button.

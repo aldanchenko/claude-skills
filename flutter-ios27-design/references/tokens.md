@@ -46,7 +46,7 @@ One accent per app (`AppColors.accent`). Other tints carry status, never decorat
 | Primary text | `label` |
 | Secondary text, section headers and footers | `secondaryLabel` |
 | Disabled text, chevrons, empty-state glyphs, page dots | `tertiaryLabel` |
-| Hairlines | `separator` |
+| Lines between rows | `AppColors.separator` (Flutter's `CupertinoColors.separator` is the older, darker one) |
 | Pressed row highlight | `systemFill` |
 | Inactive round buttons, value capsules, day toggles | `tertiarySystemFill` |
 | Chart tracks, empty bars | `quaternarySystemFill` |
@@ -81,11 +81,11 @@ Cupertino UI look slightly off.
 | title1 | Display | 28 | 700 | 0.38 | the number a card is about ("96:30") |
 | title2 | Display | 22 | 700 | −0.26 | stat values, document titles |
 | title3 | Display | 20 | 600 | −0.45 | empty-state titles, picker rows |
-| headline | Text | 17 | 600 | −0.43 | card titles, emphasized rows, button labels |
+| headline | Text | 17 | 600 | −0.43 | section headers, card titles, emphasized rows, button labels |
 | body | Text | 17 | 400 | −0.43 | row titles, paragraphs |
 | callout | Text | 16 | 400 | −0.31 | secondary paragraphs |
 | subheadline | Text | 15 | 400 | −0.23 | sublines under titles and numbers |
-| footnote | Text | 13 | 400 | −0.08 | section headers (UPPERCASE) and footers, hints |
+| footnote | Text | 13 | 400 | −0.08 | section footers, hints |
 | caption1 | Text | 12 | 400 | 0 | chart and ring labels |
 | caption2 | Text | 11 | 400 | 0.06 | axis labels, goal-line labels |
 | hero | Display | 48 | 700 | −0.6 | the one big number of a screen (tabular) |
@@ -99,7 +99,8 @@ Rules:
 - Multi-line secondary text: `height: 1.3`–`1.35`.
 - Weights: 600 for emphasis at body sizes, 700 only for titles and hero numbers.
 - Title Case for buttons, sheet titles and alert titles' actions ("Add Session", "Get
-  Started"); sentence case for everything else. Section headers are UPPERCASE footnote.
+  Started"); sentence case for everything else, section headers included. Never capitals:
+  since iOS 26 a header is shown exactly as written.
 - SF Pro is the system font on iOS and macOS, so nothing is bundled. Never ship SF Pro font
   files in an app: Apple's license limits them to Apple platforms. On Android the same styles
   fall back to the platform font, which is fine.
@@ -113,6 +114,7 @@ Rules:
 | Content gutter | 16 pt; content stops at 640 pt wide and centers (iPad, Mac) |
 | Large title inset | gutter + 4 |
 | Top inset (content start) | safe area top + 44 (navigation bar) |
+| Scroll edge strip | safe area top + 54, 10 past the bar's buttons |
 | Bottom inset (content end) | max(safe area bottom, 20) + 64 (tab bar) + 28 |
 | Card | radius 26, continuous corners (`RoundedSuperellipseBorder`), padding 16, no shadow, no border |
 | Gap between cards on a dashboard | 16 |
@@ -120,9 +122,9 @@ Rules:
 | Hero block spacing | 28 above and below the ring, 32 before the first card |
 | Title → subline | 2–4 |
 | Grouped row | min height 52, padding 16 × 10, leading tile + 14 gap |
-| Separator indent | 16 plain, 60 after a `RowIcon`, 44 after a status dot |
-| Hairline | `1 / MediaQuery.devicePixelRatioOf(context)` |
-| Section header | 20 pt side padding, 7 below; footer 7 above |
+| Separator | 1 pt, on the last point of the row; indent 16 plain, 60 after a `RowIcon`, 44 after a status dot; always 16 on the trailing side |
+| Hairline (scroll edge) | `1 / MediaQuery.devicePixelRatioOf(context)` |
+| Section header | `headline` in `secondaryLabel`, 16 pt side padding (in line with the rows), 10 below; footer 16 pt, 7 above |
 | Primary pill button | 56 high; 208 wide alone, 148 each in a pair (wider when a label needs it: `GlassPillButton.widthFor`), full width in onboarding |
 | Secondary pill | 48–50 high (sheets, empty states) |
 | Round sheet buttons | 44 pt, 20 pt glyph |
@@ -169,8 +171,11 @@ Rules:
 - **Prominent buttons** (iOS 27 `.glassProminent`): `GlassButtonStyle.prominent`, the material
   with `glassColor` = tint at 90 %, `glowColor` = tint at 50 %. `GlassPillButton(tint:)` does
   this.
-- **Hard scroll edge:** iOS 27 fills a frosted strip with a hairline behind the navigation bar as
-  content scrolls under it. `GlassScaffold(edgeFade: false)` plus `ScrollEdgeBar` driven by
+- **Scroll edge:** as content scrolls under the navigation bar, iOS 27 fades in a strip behind it:
+  blur about 5 pt, white (light) or `#101010` (dark) at 75 %, and a one-pixel hairline of 10 %
+  black or white. Not the grouped background color: that greys white cards. This is the
+  `.automatic` style, a look of its own since iOS 27, neither `soft` nor `hard`.
+  `GlassScaffold(edgeFade: false)` plus `ScrollEdgeBar` driven by
   `GlassLargeTitleController.collapseProgress`; `AppShell` wires it. The package's own soft
   edge doesn't cover the navigation bar, which is why the custom strip exists.
 

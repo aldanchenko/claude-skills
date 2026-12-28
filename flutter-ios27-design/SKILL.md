@@ -1,6 +1,6 @@
 ---
 name: flutter-ios27-design
-description: Build or restyle Flutter apps in the iOS 26/27 Liquid Glass look — CupertinoApp + liquid_glass_widgets, glass only on the controls layer, opaque grouped content, Apple's iOS 26 colors and SF Pro type ramp, a tinted background wash, the hard scroll edge, continuous corners — with ready Dart foundation files to copy. Use whenever the user wants a Flutter app (new or existing, including Material apps) to look like modern iOS, iOS 26/27, Liquid Glass or "как в нативных iOS-приложениях", asks for a redesign / редизайн / красивый дизайн в стиле iOS / жидкое стекло, or adds screens to an app that already uses liquid_glass_widgets, even without naming the package.
+description: Build or restyle Flutter apps in the iOS 26/27 Liquid Glass look — CupertinoApp + liquid_glass_widgets, glass only on the controls layer, opaque grouped content, Apple's iOS 26 colors and SF Pro type ramp, a tinted background wash, the iOS 27 scroll edge, continuous corners — with ready Dart foundation files to copy. Use whenever the user wants a Flutter app (new or existing, including Material apps) to look like modern iOS, iOS 26/27, Liquid Glass or "как в нативных iOS-приложениях", asks for a redesign / редизайн / красивый дизайн в стиле iOS / жидкое стекло, or adds screens to an app that already uses liquid_glass_widgets, even without naming the package.
 ---
 
 # iOS 27 design for Flutter apps
@@ -28,11 +28,12 @@ Keep these in mind on every screen; they explain the rules below.
    nothing.
 5. **Apple's exact numbers.** The iOS 26 tints (Flutter's `CupertinoColors.systemX` are still
    the old ones), Apple's text ramp with SF Pro tracking, tabular figures, 44 pt targets,
-   one-pixel hairlines, 16 pt gutters, 26 pt continuous corners.
+   one-point separators, 16 pt gutters, 26 pt continuous corners.
 6. **iOS 27 navigation details.** Large titles that collapse into the bar, a floating capsule
-   tab bar, the hard scroll edge, round ✕ / ✓ sheet headers, tinted prominent glass buttons.
-7. **Native patterns, not invented ones.** Inset grouped sections with UPPERCASE footnote
-   headers and explanatory footers, settings tiles, Fitness-style rings, Health-style charts.
+   tab bar, the frosted scroll edge, round ✕ / ✓ sheet headers, tinted prominent glass buttons.
+7. **Native patterns, not invented ones.** Inset grouped sections with explanatory footers and
+   17 pt semibold headers in sentence case (capitals ended with iOS 18), settings tiles,
+   Fitness-style rings, Health-style charts.
    For any screen, ask what Apple's own app does on the same kind of screen.
 8. **Restraint.** One accent color; other tints mean status. One hero per screen. No shadows,
    borders or gradients on content.
@@ -66,7 +67,7 @@ below.
 
    | File | What it gives |
    |---|---|
-   | `theme/app_colors.dart` | iOS 26/27 tints with their Increase Contrast variants, `accent`, `yellowText` |
+   | `theme/app_colors.dart` | iOS 26/27 tints with their Increase Contrast variants, `accent`, `yellowText`, `separator` |
    | `theme/app_text.dart` | Apple's text ramp with SF Pro tracking, `.tabular` |
    | `theme/app_theme.dart` | `CupertinoThemeData` and the iOS 27 glass material |
    | `widgets/app_shell.dart` | `AppShell` + `ShellTab` (tab root with glass bars, large titles, scroll edge, status-bar tap to top), `TabPage` (a tab's scrolling page) |
@@ -76,7 +77,7 @@ below.
    | `widgets/grouped_section.dart` | `GroupedSection`, `GroupedRow`, `RowIcon` (inset grouped lists) |
    | `widgets/glass_pill_button.dart` | capsule glass button, tinted = prominent; a label too long shrinks to fit, `widthFor` sizes a pair to its longest label |
    | `widgets/app_sheet.dart` | `showAppSheet` (dense glass sheet), `SheetHeader` (✕ title ✓) |
-   | `widgets/scroll_edge_bar.dart` | iOS 27 hard scroll edge |
+   | `widgets/scroll_edge_bar.dart` | iOS 27 scroll edge under the navigation bar |
    | `widgets/progress_ring.dart` | Fitness-style ring that laps past 100 %, with a spoken summary |
 
    The templates already follow Reduce Motion, Increase Contrast and accessibility text sizes;
@@ -153,10 +154,12 @@ afterwards.
   `GlassSwitch(useOwnLayer: true)`.
 - **Never nest glass in glass** (a glass button in a glass card): double refraction, clipped
   animations, wasted GPU.
-- **Colors** come from `AppColors` (tints) and `CupertinoColors` (labels, fills, backgrounds,
-  separators), resolved with the context before any `.withValues(alpha:)`; unresolved dynamic
+- **Colors** come from `AppColors` (tints, `separator`) and `CupertinoColors` (labels, fills,
+  backgrounds), resolved with the context before any `.withValues(alpha:)`; unresolved dynamic
   colors give dark mode the light color.
 - **Text** goes through `AppText`; anything that changes in place uses `.tabular`.
+- **Section headers** are never in capitals: `GroupedSection` shows the text exactly as passed,
+  so write it in sentence case ("Daily goal").
 - **Corners** are continuous: `RoundedSuperellipseBorder` for content,
   `LiquidRoundedSuperellipse` for glass. A plain `BorderRadius` on a card is the circular arc
   that gives Flutter UIs away.

@@ -1,13 +1,16 @@
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/cupertino.dart';
 
-/// iOS 27's hard scroll edge: a frosted strip with a hairline that fills in
-/// behind the navigation bar as content scrolls under it, keeping the inline
-/// title legible. With Increase Contrast on (the package's stand-in for
-/// Reduce Transparency too) the strip is opaque instead of frosted.
+/// iOS 27's scroll edge under the navigation bar: a lightly blurred strip,
+/// white or near black, that fades in with a hairline as content scrolls
+/// under it, keeping the inline title legible. The numbers come from a
+/// native list on iOS 27.0. With Increase Contrast on (Flutter doesn't
+/// report Reduce Transparency) the strip is opaque.
 class ScrollEdgeBar extends StatelessWidget {
   /// 0 while content rests below the bar, 1 once it runs underneath.
   final double progress;
+
+  /// `AppLayout.scrollEdgeHeight`: a little past the bar's buttons.
   final double height;
 
   const ScrollEdgeBar({
@@ -16,12 +19,21 @@ class ScrollEdgeBar extends StatelessWidget {
     required this.height,
   });
 
+  static const _tint = CupertinoDynamicColor.withBrightness(
+    color: Color(0xFFFFFFFF),
+    darkColor: Color(0xFF101010),
+  );
+  static const _hairline = CupertinoDynamicColor.withBrightness(
+    color: Color(0x1A000000),
+    darkColor: Color(0x1AFFFFFF),
+  );
+
   @override
   Widget build(BuildContext context) {
     if (progress <= 0) return const SizedBox.shrink();
     final t = progress.clamp(0.0, 1.0);
-    final tint = CupertinoColors.systemGroupedBackground.resolveFrom(context);
-    final hairline = CupertinoColors.separator.resolveFrom(context);
+    final tint = _tint.resolveFrom(context);
+    final hairline = _hairline.resolveFrom(context);
     final opaque = MediaQuery.highContrastOf(context);
 
     final strip = Container(
@@ -42,7 +54,7 @@ class ScrollEdgeBar extends StatelessWidget {
           ? strip
           : ClipRect(
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 24 * t, sigmaY: 24 * t),
+                filter: ImageFilter.blur(sigmaX: 5 * t, sigmaY: 5 * t),
                 child: strip,
               ),
             ),

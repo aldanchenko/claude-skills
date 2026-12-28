@@ -44,6 +44,9 @@ report ERROR "dynamic color changed before resolving: dark mode gets the light c
   '\b(AppColors|CupertinoColors)\.[A-Za-z]+\.(withValues|withOpacity|withAlpha)\('
 report warn "raw font size: text goes through AppText" 'fontSize:' 'core/theme/app_text\.dart'
 
+report warn "capitals: section headers and titles are shown as written, in sentence case" \
+  '\.toUpperCase\(\)' '\[0\]\.toUpperCase\(\)'
+
 # Corners
 report warn "circular corners give Flutter away: RoundedSuperellipseBorder / LiquidRoundedSuperellipse" \
   '\b(RoundedRectangleBorder|ClipRRect)\('
